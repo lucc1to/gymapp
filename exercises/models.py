@@ -46,6 +46,7 @@ class Exercise(TimeStampedModel):
     primary_muscle = models.ForeignKey(
         MuscleGroup,
         on_delete=models.PROTECT,
+        null=True,
         blank=True,
         related_name="primary_exercises",
     )
