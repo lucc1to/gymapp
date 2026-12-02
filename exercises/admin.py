@@ -12,6 +12,6 @@ class ExerciseAdmin(admin.ModelAdmin):
 
 
 @admin.register(MuscleGroup)
-class MuscleGroupAdmin(admin.ModelsAdmin):
+class MuscleGroupAdmin(admin.ModelAdmin):
     list_display = ["name", "slug", "region"]
     list_filter = ["region"]
