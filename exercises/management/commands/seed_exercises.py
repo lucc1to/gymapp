@@ -65,6 +65,68 @@ EXERCISES = [
     ("Russian twist", M.ABS),
 ]
 
+SOURCE_IDS = {
+    # Klatka
+    "Wyciskanie sztangi na ławce płaskiej": "Barbell_Bench_Press_-_Medium_Grip",
+    "Wyciskanie sztangi na ławce skośnej": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+    "Wyciskanie hantli na ławce płaskiej": "Dumbbell_Bench_Press",
+    "Wyciskanie hantli na ławce skośnej": "Incline_Dumbbell_Press",
+    "Rozpiętki z hantlami": "Dumbbell_Flyes",
+    "Rozpiętki na bramie": "Cable_Crossover",
+    "Butterfly (maszyna)": "Butterfly",
+    "Wyciskanie na maszynie": "Machine_Bench_Press",
+    "Pompki": "Pushups",
+    "Pompki na poręczach (dipy)": "Dips_-_Chest_Version",
+    # Plecy
+    "Martwy ciąg": "Barbell_Deadlift",
+    "Podciąganie nachwytem": "Pullups",
+    "Podciąganie podchwytem": "Chin-Up",
+    "Ściąganie drążka wyciągu górnego": "Wide-Grip_Lat_Pulldown",
+    "Wiosłowanie sztangą w opadzie": "Bent_Over_Barbell_Row",
+    "Wiosłowanie hantlem jednorącz": "One-Arm_Dumbbell_Row",
+    "Wiosłowanie na wyciągu dolnym": "Seated_Cable_Rows",
+    "Wiosłowanie na maszynie": "Leverage_Iso_Row",
+    "Pullover na wyciągu": "Straight-Arm_Pulldown",
+    "Szrugsy z hantlami": "Dumbbell_Shrug",
+    # Barki
+    "Wyciskanie żołnierskie (OHP)": "Standing_Military_Press",
+    "Wyciskanie hantli nad głowę siedząc": "Dumbbell_Shoulder_Press",
+    "Wznosy hantli bokiem": "Side_Lateral_Raise",
+    "Wznosy bokiem na wyciągu": "Standing_Low-Pulley_Deltoid_Raise",
+    "Odwrotne rozpiętki": "Reverse_Flyes",
+    "Face pull": "Face_Pull",
+    "Arnoldki": "Arnold_Dumbbell_Press",
+    # Biceps
+    "Uginanie ramion ze sztangą": "Barbell_Curl",
+    "Uginanie ramion z hantlami": "Dumbbell_Bicep_Curl",
+    "Uginanie młotkowe": "Hammer_Curls",
+    "Uginanie na modlitewniku": "Preacher_Curl",
+    "Uginanie ramion na wyciągu": "Standing_Biceps_Cable_Curl",
+    # Triceps
+    "Prostowanie ramion na wyciągu": "Triceps_Pushdown",
+    "Wyciskanie francuskie": "EZ-Bar_Skullcrusher",
+    "Wyciskanie sztangi wąsko": "Close-Grip_Barbell_Bench_Press",
+    "Prostowanie ramienia nad głową z hantlem": "Standing_One-Arm_Dumbbell_Triceps_Extension",
+    "Pompki w podporze tyłem": "Bench_Dips",
+    # Nogi
+    "Przysiad ze sztangą": "Barbell_Squat",
+    "Przysiad bułgarski": "Split_Squat_with_Dumbbells",
+    "Wypychanie na suwnicy": "Leg_Press",
+    "Hack przysiad": "Hack_Squat",
+    "Martwy ciąg rumuński": "Romanian_Deadlift",
+    "Wyprosty nóg na maszynie": "Leg_Extensions",
+    "Uginanie nóg na maszynie": "Lying_Leg_Curls",
+    "Wykroki z hantlami": "Dumbbell_Lunges",
+    "Hip thrust": "Barbell_Hip_Thrust",
+    "Wspięcia na palce": "Standing_Calf_Raises",
+    # Brzuch
+    "Plank": "Plank",
+    "Brzuszki": "Crunches",
+    "Unoszenie nóg w zwisie": "Hanging_Leg_Raise",
+    "Allahy (spięcia na wyciągu)": "Cable_Crunch",
+    "Russian twist": "Russian_Twist",
+}
+
 
 class Command(BaseCommand):
     help = "Dodaje do bazy popularne ćwiczenia"
