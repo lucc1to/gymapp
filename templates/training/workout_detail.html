@@ -7,7 +7,7 @@
 
 {% for item in workout.items.all %}
   <article>
-    <strong>{{ item.exercise }}</strong>
+    <strong>{{ item.<strong><a href="{% url 'exercise_detail' item.exercise.pk %}">{{ item.exercise }}</a></strong> }}</strong>
     <p>{{ item.sets }} x {{ item.reps }} · {{ item.weight_kg }} kg · przerwa {{ item.rest_display }} · RIR {{ item.rir }}</p>
 
     <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap">
