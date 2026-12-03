@@ -21,7 +21,7 @@
     {% for m in exercise.secondary_muscles.all %}{{ m }}{% if not forloop.last %}, {% endif %}{% empty %}brak{% endfor %}
   </p>
 </article>
-
+{% include "exercises/_body_map.html" %}
 {% if exercise.instructions %}
   <h3>Jak wykonać</h3>
   <p>{{ exercise.instructions|linebreaksbr }}</p>
