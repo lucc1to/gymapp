@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .ex-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .ex-photos img { width: 100%; border-radius: .5rem; }
+</style>
+
+<h1>{{ exercise.name }}</h1>
+
+{% if exercise.image_start %}
+  <div class="ex-photos">
+    <img src="{{ exercise.image_start.url }}" alt="Pozycja startowa">
+    <img src="{{ exercise.image_end.url }}" alt="Pozycja końcowa">
+  </div>
+{% endif %}
+
+<article>
+  <p>🎯 <strong>Główny mięsień:</strong> {{ exercise.primary_muscle|default:"—" }}</p>
+  <p>➕ <strong>Pomocnicze:</strong>
+    {% for m in exercise.secondary_muscles.all %}{{ m }}{% if not forloop.last %}, {% endif %}{% empty %}brak{% endfor %}
+  </p>
+</article>
+
+{% if exercise.instructions %}
+  <h3>Jak wykonać</h3>
+  <p>{{ exercise.instructions|linebreaksbr }}</p>
+{% endif %}
+
+<a href="{% url 'exercise_list' %}">← Wszystkie ćwiczenia</a>
+{% endblock %}
