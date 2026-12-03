@@ -1,4 +1,4 @@
-# Repair
+from decimal import Decimal
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -182,3 +182,20 @@ class SessionSet(TimeStampedModel):
             .order_by("-session__started_at")
             .first()
         )
+
+    def e1rm(self):
+        if self.reps <= 1:
+            return self.weight_kg
+        return round(self.weight_kg * (1 + Decimal(self.reps) / 30), 1)
+
+    def is_pr(self):
+        if not self.done:
+            return False
+        previous = SessionSet.objects.filter(
+            session__user=self.session.user,
+            session__started_at__lt=self.session.started_at,
+            exercise=self.exercise,
+            done=True,
+        )
+        best = max((s.e1rm() for s in previous), default=None)
+        return best is not None and self.e1rm() > best
