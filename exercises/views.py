@@ -1,10 +1,11 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
+
 from .models import Exercise, MuscleGroup
 
 
 @login_required
-def exercise_detail(request):
+def exercise_list(request):
     exercises = Exercise.objects.select_related("primary_muscle")
     query = request.GET.get("q", "").strip
     region = request.GET.get("region", "")
