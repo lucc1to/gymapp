@@ -7,7 +7,7 @@ from .models import Exercise, MuscleGroup
 @login_required
 def exercise_list(request):
     exercises = Exercise.objects.select_related("primary_muscle")
-    query = request.GET.get("q", "").strip
+    query = request.GET.get("q", "").strip()
     region = request.GET.get("region", "")
 
     if query:
