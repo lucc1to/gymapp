@@ -125,6 +125,7 @@
           {% if prev %}
             <small>ostatnio {{ prev.weight_kg }}×{{ prev.reps }}</small>
           {% endif %}
+            {% if s.is_pr %}<small>🏆 rekord!</small>{% endif %}
         {% endwith %}
       </form>
     {% endfor %}
