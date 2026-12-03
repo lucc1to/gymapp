@@ -1,69 +1,35 @@
+import json
+import urllib.request
+from pathlib import Path
+
+from django.conf import settings
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 
-from exercises.models import Exercise
+from exercises.models import Exercise, MuscleGroup
 
-M = Exercise.Muscle
-EXERCISES = [
-    # Klatka
-    ("Wyciskanie sztangi na ławce płaskiej", M.CHEST),
-    ("Wyciskanie sztangi na ławce skośnej", M.CHEST),
-    ("Wyciskanie hantli na ławce płaskiej", M.CHEST),
-    ("Wyciskanie hantli na ławce skośnej", M.CHEST),
-    ("Rozpiętki z hantlami", M.CHEST),
-    ("Rozpiętki na bramie", M.CHEST),
-    ("Butterfly (maszyna)", M.CHEST),
-    ("Wyciskanie na maszynie", M.CHEST),
-    ("Pompki", M.CHEST),
-    ("Pompki na poręczach (dipy)", M.CHEST),
-    # Plecy
-    ("Martwy ciąg", M.BACK),
-    ("Podciąganie nachwytem", M.BACK),
-    ("Podciąganie podchwytem", M.BACK),
-    ("Ściąganie drążka wyciągu górnego", M.BACK),
-    ("Wiosłowanie sztangą w opadzie", M.BACK),
-    ("Wiosłowanie hantlem jednorącz", M.BACK),
-    ("Wiosłowanie na wyciągu dolnym", M.BACK),
-    ("Wiosłowanie na maszynie", M.BACK),
-    ("Pullover na wyciągu", M.BACK),
-    ("Szrugsy z hantlami", M.BACK),
-    # Barki
-    ("Wyciskanie żołnierskie (OHP)", M.SHOULDERS),
-    ("Wyciskanie hantli nad głowę siedząc", M.SHOULDERS),
-    ("Wznosy hantli bokiem", M.SHOULDERS),
-    ("Wznosy bokiem na wyciągu", M.SHOULDERS),
-    ("Odwrotne rozpiętki", M.SHOULDERS),
-    ("Face pull", M.SHOULDERS),
-    ("Arnoldki", M.SHOULDERS),
-    # Biceps
-    ("Uginanie ramion ze sztangą", M.BICEPS),
-    ("Uginanie ramion z hantlami", M.BICEPS),
-    ("Uginanie młotkowe", M.BICEPS),
-    ("Uginanie na modlitewniku", M.BICEPS),
-    ("Uginanie ramion na wyciągu", M.BICEPS),
-    # Triceps
-    ("Prostowanie ramion na wyciągu", M.TRICEPS),
-    ("Wyciskanie francuskie", M.TRICEPS),
-    ("Wyciskanie sztangi wąsko", M.TRICEPS),
-    ("Prostowanie ramienia nad głową z hantlem", M.TRICEPS),
-    ("Pompki w podporze tyłem", M.TRICEPS),
-    # Nogi
-    ("Przysiad ze sztangą", M.LEGS),
-    ("Przysiad bułgarski", M.LEGS),
-    ("Wypychanie na suwnicy", M.LEGS),
-    ("Hack przysiad", M.LEGS),
-    ("Martwy ciąg rumuński", M.LEGS),
-    ("Wyprosty nóg na maszynie", M.LEGS),
-    ("Uginanie nóg na maszynie", M.LEGS),
-    ("Wykroki z hantlami", M.LEGS),
-    ("Hip thrust", M.LEGS),
-    ("Wspięcia na palce", M.LEGS),
-    # Brzuch
-    ("Plank", M.ABS),
-    ("Brzuszki", M.ABS),
-    ("Unoszenie nóg w zwisie", M.ABS),
-    ("Allahy (spięcia na wyciągu)", M.ABS),
-    ("Russian twist", M.ABS),
-]
+DATA_FILE = Path(settings.BASE_DIR) / "data" / "exercises.json"
+IMAGE_URL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
+
+MUSCLES = {
+    "chest": ("Klatka piersiowa", "chest"),
+    "lats": ("Najszersze grzbietu", "back"),
+    "middle back": ("Środek pleców", "back"),
+    "lower back": ("Dolny odcinek pleców", "back"),
+    "traps": ("Kaptury", "back"),
+    "neck": ("Szyja", "back"),
+    "shoulders": ("Barki", "shoulders"),
+    "biceps": ("Biceps", "biceps"),
+    "forearms": ("Przedramiona", "biceps"),
+    "triceps": ("Triceps", "triceps"),
+    "quadriceps": ("Czworogłowe uda", "legs"),
+    "hamstrings": ("Dwugłowe uda", "legs"),
+    "glutes": ("Pośladki", "legs"),
+    "calves": ("Łydki", "legs"),
+    "adductors": ("Przywodziciele", "legs"),
+    "abductors": ("Odwodziciele", "legs"),
+    "abdominals": ("Brzuch", "abs"),
+}
 
 SOURCE_IDS = {
     # Klatka
@@ -128,21 +94,59 @@ SOURCE_IDS = {
 }
 
 
+def muscle_slug(name):
+    return name.replace(" ", "-")
+
+
 class Command(BaseCommand):
-    help = "Dodaje do bazy popularne ćwiczenia"
+    help = "Wypełniam baze cwiczeń: miesnie, instrukcje oraz zdjęcia"
 
     def handle(self, *args, **options):
-        added = 0
-        for name, muscle in EXERCISES:
-            _, created = Exercise.objects.get_or_create(
-                name=name,
-                defaults={"muscle": muscle},
-            )
-            if created:
-                added += 1
-        total = Exercise.objects.count()
+        self.create_muscles()
+        data = {ex["id"]: ex for ex in json.loads(DATA_FILE.read_text())}
+        for name, source_id in SOURCE_IDS.items():
+            exercise, _ = Exercise.objects.get_or_create(name=name)
+            source = data.get(source_id)
+            if source is None:
+                self.stdout.write(
+                    self.style.WARNING(f"Brak w bazie: {name} ({source_id})")
+                )
+                continue
+            self.fill_exercise(exercise, source)
+            self.stdout.write(f"OK: {name}")
         self.stdout.write(
-            self.style.SUCCESS(
-                f"Dodano {added} nowych ćwiczeń. W bazie jest teraz {total} ćwiczeń."
-            )
+            self.style.SUCCESS(f"Gotowe. Ćwiczeń w bazie: {Exercise.objects.count()}")
         )
+
+    def create_muscles(self):
+        for name, (pl_name, region) in MUSCLES.items():
+            MuscleGroup.objects.update_or_create(
+                slug=muscle_slug(name),
+                defaults={"name": pl_name, "region": region},
+            )
+
+    def fill_exercise(self, exercise, source):
+        primary = source["primaryMuscles"][0]
+        exercise.primary_muscle = MuscleGroup.objects.get(slug=muscle_slug(primary))
+        exercise.instructions = "\n".join(source["instructions"])
+        exercise.source_id = source["id"]
+
+        images = source.get("images", [])
+        if len(images) >= 2 and not exercise.image_start:
+            exercise.image_start.save(
+                f"{source['id']}_0.jpg",
+                ContentFile(self.download(images[0])),
+                save=False,
+            )
+            exercise.image_end.save(
+                f"{source['id']}_1.jpg",
+                ContentFile(self.download(images[1])),
+                save=False,
+            )
+        exercise.save()
+        secondary = [muscle_slug(m) for m in source["secondaryMuscles"] if m != primary]
+        exercise.secondary_muscles.set(MuscleGroup.objects.filter(slug__in=secondary))
+
+    def download(self, path):
+        with urllib.request.urlopen(IMAGE_URL + path, timeout=15) as response:
+            return response.read()
