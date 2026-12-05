@@ -31,7 +31,7 @@ def personal_records(user):
     return sorted(best.values(), key=lambda r: r["exercise"].name)
 
 
-def weekly_volume(user, weeks=12):
+def weekly_volume(user, weeks=12):  # agregacja w baize, czyli taki GROUP BY w sqlu.
     since = timezone.now() - timedelta(weeks=weeks)
     volume = ExpressionWrapper(
         F("weight_kg") * F("reps"),
@@ -41,16 +41,19 @@ def weekly_volume(user, weeks=12):
         done_sets(user)
         .filter(session__started_at__gte=since)
         .annotate(week=TruncWeek("session__started_at"))
-        .values("week")
-        .annotate(total=Sum(volume))
+        .values("week")  # sort by week
+        .annotate(total=Sum(volume))  # kazdej grupie zsumuj kg x powtorzenia
         .order_by("week")
     )
     return [
-        {"week": r["week"].strftime("%d.%m"), "volume": float(r["total"])} for r in rows
+        {"week": r["week"].strftime("%d.%m"), "volume": float(r["total"])}
+        for r in rows  # JS rozumie float nie decimal
     ]
 
 
-def sets_per_muscle(user, days=7):
+def sets_per_muscle(
+    user, days=7
+):  # wyciskanie to 1seria na klate i 0.5 seri na barki i triceps.
     since = timezone.now() - timedelta(days=days)
     counts = defaultdict(float)
     sets = (
@@ -76,6 +79,6 @@ def exercise_progress(user, exercise):
         .order_by("session__started_at")
     )
     for s in sets:
-        day = s.session.started_at.date()
+        day = timezone.localtime(s.session.started_at).date()
         best[day] = max(best.get(day, 0), s.e1rm())
     return [{"date": d.strftime("%d.%m"), "e1rm": float(v)} for d, v in best.items()]
