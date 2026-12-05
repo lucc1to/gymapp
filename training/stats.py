@@ -74,7 +74,7 @@ def exercise_progress(user, exercise):
     best = {}
     sets = (
         done_sets(user)
-        .filter(exercise=exercise)
+        .filter(exercise=exercise, reps__lte=12)
         .select_related("session")
         .order_by("session__started_at")
     )
