@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Statystyki</h1>
+
+<article>
+  <h3>📈 Tonaż tygodniowy</h3>
+  {% if weekly %}
+    <canvas id="weekly-chart" height="120"></canvas>
+  {% else %}
+    <p>Brak zakończonych treningów w ostatnich 12 tygodniach.</p>
+  {% endif %}
+</article>
+
+<article>
+  <h3>💪 Serie na partię (ostatnie 7 dni)</h3>
+  {% for name, count in muscles %}
+    <p style="margin-bottom:.25rem">{{ name }} · <strong>{{ count|floatformat:1 }}</strong></p>
+    <progress value="{{ count|stringformat:'f' }}" max="20"></progress>
+  {% empty %}
+    <p>Brak serii w ostatnim tygodniu.</p>
+  {% endfor %}
+  <small>Orientacyjnie 10–20 serii tygodniowo na partię to typowy zakres pod budowę mięśni. Pomocnicze liczą się jako pół serii.</small>
+</article>
+
+<article>
+  <h3>🏆 Rekordy osobiste (szacowany 1RM)</h3>
+  {% if records %}
+    <table>
+      <thead><tr><th>Ćwiczenie</th><th>1RM</th><th>Seria</th><th>Data</th></tr></thead>
+      <tbody>
+        {% for r in records %}
+          <tr>
+            <td><a href="{% url 'exercise_stats' r.exercise.pk %}">{{ r.exercise }}</a></td>
+            <td><strong>{{ r.e1rm }} kg</strong></td>
+            <td>{{ r.weight }} × {{ r.reps }}</td>
+            <td>{{ r.date|date:"d.m.Y" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Brak rekordów. Zrób i zakończ trening.</p>
+  {% endif %}
+</article>
+
+{{ weekly|json_script:"weekly-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  (function () {
+    const canvas = document.getElementById("weekly-chart");
+    if (!canvas) return;
+    const data = JSON.parse(document.getElementById("weekly-data").textContent);
+    new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels: data.map(d => d.week),
+        datasets: [{ label: "Tonaż (kg)", data: data.map(d => d.volume) }],
+      },
+      options: { plugins: { legend: { display: false } } },
+    });
+  })();
+</script>
+{% endblock %}
