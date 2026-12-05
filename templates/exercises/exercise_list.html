@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block content %}
 <style>
   .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
@@ -24,7 +24,7 @@
     <a href="{% url 'exercise_detail' exercise.pk %}">
       <article>
         {% if exercise.image_start %}
-          <img src="{{ exercise.image_start.url }}" alt="{{ exercise.name }}" loading="lazy">
+          <img src="{% static exercise.image_start.name %}" alt="{{ exercise.name }}" loading="lazy">
         {% endif %}
         <strong>{{ exercise.name }}</strong>
         <br><small>{{ exercise.primary_muscle }}</small>

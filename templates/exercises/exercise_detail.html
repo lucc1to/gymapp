@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block content %}
 <style>
   .ex-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
@@ -10,7 +10,7 @@
 
 {% if exercise.image_start %}
   <div class="ex-photos">
-    <img src="{{ exercise.image_start.url }}" alt="Pozycja startowa">
+    <img src="{% static exercise.image_start.name %}" alt="Pozycja startowa">
     <img src="{{ exercise.image_end.url }}" alt="Pozycja końcowa">
   </div>
 {% endif %}
