@@ -6,6 +6,8 @@ from django.utils import timezone
 from .forms import WorkoutForm, WorkoutExerciseForm, SessionSetForm
 from .models import Workout, WorkoutExercise, WorkoutSession, SessionSet
 from accounts.models import Profile
+from exercises.models import Exercise
+from .stats import exercise_progress, personal_records, sets_per_muscle, weekly_volume
 
 
 @login_required
@@ -186,3 +188,16 @@ def exercise_rest_update(request, pk, exercise_pk):
         session.sets.filter(exercise_id=exercise_pk).update(rest_seconds=seconds)
 
     return redirect("session_detail", pk=session.pk)
+
+
+@login_required
+def stats(request):
+    return render(
+        request,
+        "training/stats.html",
+        {
+            "records": personal_records(request.user),
+            "weekly": weekly_volume(request.user),
+            "muscles": sets_per_muscle(request.user),
+        },
+    )
