@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>📉 {{ exercise.name }}</h1>
+<p>Szacowany 1RM z najlepszej serii każdego treningu.</p>
+
+{% if progress %}
+  <canvas id="progress-chart" height="120"></canvas>
+{% else %}
+  <p>Nie masz jeszcze zakończonych serii tego ćwiczenia.</p>
+{% endif %}
+
+<a href="{% url 'exercise_detail' exercise.pk %}">← O ćwiczeniu</a>
+
+{{ progress|json_script:"progress-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  (function () {
+    const canvas = document.getElementById("progress-chart");
+    if (!canvas) return;
+    const data = JSON.parse(document.getElementById("progress-data").textContent);
+    new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: data.map(d => d.date),
+        datasets: [{ label: "1RM (kg)", data: data.map(d => d.e1rm), tension: 0.3 }],
+      },
+      options: { plugins: { legend: { display: false } } },
+    });
+  })();
+</script>
+{% endblock %}
