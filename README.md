@@ -1,7 +1,7 @@
 # GymApp
 
 Web app for planning and logging gym workouts – built from scratch with Django.
-
+**Live demo:** https://gymapp-coś.vercel.app
 ![Workout session](docs/session.png)
 
 ## Features
