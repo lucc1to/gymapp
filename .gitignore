@@ -5,3 +5,7 @@ __pycache__/
 .env
 media/
 data/
+staticfiles/
+.env.local
+.env.prod
+.vercel/

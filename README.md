@@ -15,15 +15,7 @@ Web app for planning and logging gym workouts – built from scratch with Django
 ```bash
 git clone https://github.com/lucc1to/gymapp.git
 cd gymapp
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py migrate
-mkdir -p data
-curl -L -o data/exercises.json https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json
-python manage.py seed_exercises
-python manage.py createsuperuser
-python manage.py runserver
+./setup.sh
 ```
 
 ## Screenshots
