@@ -43,5 +43,24 @@ def weekly_volume(user, weeks=12):
         .annotate(week=TruncWeek("session__started_at"))
         .values("week")
         .annotate(total=Sum(volume))
-        .oredr_by("week")
+        .order_by("week")
     )
+    return [{"week": r["week"].strftime("%d.%m"), "volume": float(r["total"])} for r in rows]
+
+def sets_per_muscle(user, days=7):
+    since = timezone.now() - timedelta(days=days)
+    counts = defaultdict(float)
+    sets=(
+        done_sets(user)
+        .filter(session__started_at_gte=since)
+        .select_related("exercise__primary_muscle")
+        .prefetch_related("exercise__secondary_muscles")
+    )
+    for s in sets:
+        if s.exercise.primary_muscle:
+            counts[s.exercise.primary_muscle.name] +=1
+        for m in s.exercise.secondary_muscles.all():
+            counts[m.name] +=0.5
+    return sorted(counts.items(), key=lambda item: item[1], reverse=True)
+
+def exercise_progress(user, exercise)
