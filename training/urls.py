@@ -21,4 +21,5 @@ urlpatterns = [
         views.exercise_rest_update,
         name="exercise_rest_update",
     ),
+    path("stats/", views.stats, name="stats"),
 ]
