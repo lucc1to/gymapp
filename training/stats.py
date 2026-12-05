@@ -11,7 +11,7 @@ from .models import SessionSet
 def done_sets(user):
     return SessionSet.objects.filter(
         session__user=user,
-        session__finished_at_isnull=False,
+        session__finished_at__isnull=False,
         done=True,
     )
 
@@ -23,7 +23,7 @@ def personal_records(user):
         if s.exercise_id not in best or value > best[s.exercise_id]["e1rm"]:
             best[s.exercise_id] = {
                 "exercise": s.exercise,
-                "e1rm": s.value,
+                "e1rm": value,
                 "weight": s.weight_kg,
                 "reps": s.reps,
                 "date": s.session.started_at,
@@ -58,7 +58,7 @@ def sets_per_muscle(
     counts = defaultdict(float)
     sets = (
         done_sets(user)
-        .filter(session__started_at_gte=since)
+        .filter(session__started_at__gte=since)
         .select_related("exercise__primary_muscle")
         .prefetch_related("exercise__secondary_muscles")
     )

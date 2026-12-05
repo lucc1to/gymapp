@@ -201,3 +201,16 @@ def stats(request):
             "muscles": sets_per_muscle(request.user),
         },
     )
+
+
+@login_required
+def exercise_stats(request, pk):
+    exercise = get_object_or_404(Exercise, pk=pk)
+    return render(
+        request,
+        "training/exercise_stats.html",
+        {
+            "exercise": exercise,
+            "progress": exercise_progress(request.user, exercise),
+        },
+    )
