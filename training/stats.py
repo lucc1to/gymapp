@@ -45,12 +45,15 @@ def weekly_volume(user, weeks=12):
         .annotate(total=Sum(volume))
         .order_by("week")
     )
-    return [{"week": r["week"].strftime("%d.%m"), "volume": float(r["total"])} for r in rows]
+    return [
+        {"week": r["week"].strftime("%d.%m"), "volume": float(r["total"])} for r in rows
+    ]
+
 
 def sets_per_muscle(user, days=7):
     since = timezone.now() - timedelta(days=days)
     counts = defaultdict(float)
-    sets=(
+    sets = (
         done_sets(user)
         .filter(session__started_at_gte=since)
         .select_related("exercise__primary_muscle")
@@ -58,9 +61,21 @@ def sets_per_muscle(user, days=7):
     )
     for s in sets:
         if s.exercise.primary_muscle:
-            counts[s.exercise.primary_muscle.name] +=1
+            counts[s.exercise.primary_muscle.name] += 1
         for m in s.exercise.secondary_muscles.all():
-            counts[m.name] +=0.5
+            counts[m.name] += 0.5
     return sorted(counts.items(), key=lambda item: item[1], reverse=True)
 
-def exercise_progress(user, exercise)
+
+def exercise_progress(user, exercise):
+    best = {}
+    sets = (
+        done_sets(user)
+        .filter(exercise=exercise)
+        .select_related("session")
+        .order_by("session__started_at")
+    )
+    for s in sets:
+        day = s.session.started_at.date()
+        best[day] = max(best.get(day, 0), s.e1rm())
+    return [{"date": d.strftime("%d.%m"), "e1rm": float(v)} for d, v in best.items()]
