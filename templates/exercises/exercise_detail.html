@@ -26,6 +26,7 @@
   <h3>Jak wykonać</h3>
   <p>{{ exercise.instructions|linebreaksbr }}</p>
 {% endif %}
+<a href="{% url 'exercise_stats' exercise.pk %}" role="button" class="outline">📈 Mój progres</a><br>
 
 <a href="{% url 'exercise_list' %}">← Wszystkie ćwiczenia</a>
 {% endblock %}
