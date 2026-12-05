@@ -4,7 +4,7 @@
 <h1>Statystyki</h1>
 
 <article>
-  <h3>📈 Tonaż tygodniowy</h3>
+  <h3>Tonaż tygodniowy</h3>
   {% if weekly %}
     <canvas id="weekly-chart" height="120"></canvas>
   {% else %}
@@ -13,7 +13,7 @@
 </article>
 
 <article>
-  <h3>💪 Serie na partię (ostatnie 7 dni)</h3>
+  <h3>Serie na partię (ostatnie 7 dni)</h3>
   {% for name, count in muscles %}
     <p style="margin-bottom:.25rem">{{ name }} · <strong>{{ count|floatformat:1 }}</strong></p>
     <progress value="{{ count|stringformat:'f' }}" max="20"></progress>
@@ -24,7 +24,7 @@
 </article>
 
 <article>
-  <h3>🏆 Rekordy osobiste (szacowany 1RM)</h3>
+  <h3>Rekordy osobiste (szacowany 1RM)</h3>
   {% if records %}
     <table>
       <thead><tr><th>Ćwiczenie</th><th>1RM</th><th>Seria</th><th>Data</th></tr></thead>

@@ -9,3 +9,5 @@ staticfiles/
 .env.local
 .env.prod
 .vercel/
+.vercel
+.env*
