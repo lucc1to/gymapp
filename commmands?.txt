@@ -17,7 +17,7 @@ DJANGO
 django-admin startproject config .  - Tworzy pliki w visualu, manage.py pilot, urls - linki w stornie
 python manage.py runserver - wlacza server www,   dziala gdy localhost:8000,  localhost:8000/admin - strona admina
 python manage.py migrate -- tworzymy baze danych
-python manage.py createsuperuser -- tworzy admina (lukasz Komputer123!)
+python manage.py createsuperuser -- tworzy admina
 
 Moduły
 python manage.py startapp core - tworzy folder core z głównymi rzeczami DJANGO globalnymi, wspoldzielone dla wszystkich
