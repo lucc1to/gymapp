@@ -1,15 +1,14 @@
 # GymApp
 
-Web app for planning and logging gym workouts – built from scratch with Django.
 **Live demo:** https://gymapp-two-iota.vercel.app
 ![Workout session](docs/session.png)
 
 ## Features
-- Create workout plans (exercises, sets, reps, weight, rest, RIR)
-- Live workout session with timer – log actual weight/reps per set
-- "Last time" hint for every set to track progressive overload
-- Workout history with duration and total volume
-- User accounts – each user sees only their own data
+- Workout plans: exercises, sets, reps, weight, rest, RIR, reordering
+- Live session: timer, per-set logging, rest countdown, "last time" hint, PR badges
+- Exercise catalog: 52 exercises with images, primary/secondary muscles, body map
+- Stats: estimated 1RM (Epley), personal records, weekly volume, sets per muscle, progress charts
+- History, user accounts, installable PWA
 
 ## Run locally
 ```bash
