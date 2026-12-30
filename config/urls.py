@@ -9,6 +9,7 @@ urlpatterns = [
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("training.urls")),
     path("exercises/", include("exercises.urls")),
+    path("body/", include("body.urls")),
 ]
 
 if settings.DEBUG:
