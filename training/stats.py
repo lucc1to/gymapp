@@ -18,7 +18,7 @@ def done_sets(user):
 
 def personal_records(user):
     best = {}
-    for s in done_sets(user).select_related("exercise", "session"):
+    for s in done_sets(user).filter(reps__lte=12).select_related("exercise", "session"):
         value = s.e1rm()
         if s.exercise_id not in best or value > best[s.exercise_id]["e1rm"]:
             best[s.exercise_id] = {
