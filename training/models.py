@@ -189,13 +189,14 @@ class SessionSet(TimeStampedModel):
         return round(self.weight_kg * (1 + Decimal(self.reps) / 30), 1)
 
     def is_pr(self):
-        if not self.done:
+        if not self.done or self.reps > 12:
             return False
         previous = SessionSet.objects.filter(
             session__user=self.session.user,
             session__started_at__lt=self.session.started_at,
             exercise=self.exercise,
             done=True,
+            reps__lte=12
         )
         best = max((s.e1rm() for s in previous), default=None)
         return best is not None and self.e1rm() > best
