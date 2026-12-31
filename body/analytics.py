@@ -18,3 +18,12 @@ def moving_average(points, days=7):
         result.append((day, total / len(window)))
 
     return result
+
+def weekly_rate(trend):
+    week = timedelta(days=7)
+    if not trend or trend[-1][0] - trend[0][0] < week:
+        return None
+    last_day, last_value = trend[-1]
+    day, value = min(trend[:-1], key=lambda point: abs(point[0] - (last_day - week)))
+
+    return (last_value - value) / (last_day - day).days * 7
