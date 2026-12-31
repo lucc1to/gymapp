@@ -10,6 +10,7 @@ urlpatterns = [
     path("", include("training.urls")),
     path("exercises/", include("exercises.urls")),
     path("body/", include("body.urls")),
+    path("achievements/", include("achievements.urls")),
 ]
 
 if settings.DEBUG:

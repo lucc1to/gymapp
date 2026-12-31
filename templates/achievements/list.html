@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+  .badges article { margin: 0; text-align: center; }
+  .badges .icon { font-size: 2.5rem; line-height: 1.2; }
+  .badges .locked .icon { filter: grayscale(1); opacity: .35; }
+</style>
+
+<h1>Osiągnięcia</h1>
+<p>Odblokowane: <strong>{{ done_count }}/{{ total }}</strong></p>
+
+<div class="badges">
+  {% for c in cards %}
+    <article class="{% if not c.date %}locked{% endif %}">
+      <div class="icon">{{ c.info.icon }}</div>
+      <strong>{{ c.info.title }}</strong><br>
+      <small>{{ c.info.description }}</small><br>
+      {% if c.date %}
+        <small>✅ {{ c.date|date:"d.m.Y" }}</small>
+      {% else %}
+        <progress value="{{ c.percent }}" max="100"></progress>
+        <small>{{ c.value|floatformat:"-1" }} / {{ c.info.goal }}</small>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}
