@@ -24,6 +24,7 @@
     <li><a href="{% url 'body_dashboard' %}">Ciało</a></li>
     <li><a href="{% url 'calendar' %}">Kalendarz</a></li>
     <li><a href="{% url 'profile' %}">Profil</a></li>
+    <li><a href="{% url 'achievements' %}">Osiągnięcia</a></li>
     <li>
       <form method="post" action="{% url 'logout' %}" style="margin:0">
         {% csrf_token %}
@@ -36,6 +37,9 @@
   {% endif %}
 </ul>
     </nav>
+        {% for message in messages %}
+      <article>{{ message }}</article>
+    {% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

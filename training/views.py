@@ -9,6 +9,9 @@ from accounts.models import Profile
 from exercises.models import Exercise
 from .stats import exercise_progress, personal_records, sets_per_muscle, weekly_volume
 from . import consistency as cons
+from django.contrib import messages
+from achievements.services import sync
+
 
 @login_required
 def workout_list(request):
@@ -123,6 +126,9 @@ def session_finish(request, pk):
     session = get_object_or_404(WorkoutSession, pk=pk, user=request.user)
     if session.is_active():
         session.finish()
+        new, _, _ = sync(request.user)
+        for a in new:
+            messages.success(request, f"{a.icon} Odblokowane: {a.title}")
     return redirect("session_detail", pk=session.pk)
 
 

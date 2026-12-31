@@ -18,8 +18,7 @@ def daily_volume(user):
 def workout_days(user):
     return {
         timezone.localtime(started).date()
-        for started in user.sessions.filter(finished_at__isnull=False).values_list("started_at", flat=True)
-    }
+        for started in user.sessions.filter(finished_at__isnull=False, sets__done=True).values_list("started_at", flat=True)    }
 
 def weekly_counts(days):
     counts = defaultdict(int)
