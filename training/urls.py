@@ -23,4 +23,5 @@ urlpatterns = [
     ),
     path("stats/", views.stats, name="stats"),
     path("stats/exercise/<int:pk>/", views.exercise_stats, name="exercise_stats"),
+    path("calendar/", views.calendar, name="calendar"),
 ]

@@ -8,7 +8,7 @@ from .models import Workout, WorkoutExercise, WorkoutSession, SessionSet
 from accounts.models import Profile
 from exercises.models import Exercise
 from .stats import exercise_progress, personal_records, sets_per_muscle, weekly_volume
-
+from . import consistency as cons
 
 @login_required
 def workout_list(request):
@@ -214,3 +214,19 @@ def exercise_stats(request, pk):
             "progress": exercise_progress(request.user, exercise),
         },
     )
+
+@login_required
+def calendar(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    today = timezone.localdate()
+    days = cons.workout_days(request.user)
+    target = profile.weekly_target
+    this_week = cons.weekly_counts(days)[cons.week_start(today)]
+    return render(request, "training/calendar.html", {
+        "columns": cons.heatmap(days, cons.daily_volume(request.user), profile.planned_weekdays(), today),
+        "streak": cons.current_streak(days, target, today),
+        "longest": cons.longest_streak(days, target),
+        "target": target,
+        "this_week": this_week,
+        "total": len(days),
+    })
