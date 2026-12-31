@@ -1,7 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-
-from .analytics import moving_average
+from .analytics import moving_average, weekly_rate
 from .forms import IntakeForm, MeasurementForm
 from .models import BodyMeasurement, DailyIntake
 
@@ -26,6 +25,7 @@ def body_dashboard(request):
         (m.date, float(m.weight_kg))
         for m in BodyMeasurement.objects.filter(user=request.user).order_by("date")
     ]
+    trend = moving_average(points)
     chart = [
         {"date": d.strftime("%d.%m"), "weight": w, "trend": round(t, 2)}
         for (d, w), (_, t) in zip(points, moving_average(points))
@@ -37,4 +37,5 @@ def body_dashboard(request):
         "measurements": BodyMeasurement.objects.filter(user=request.user).order_by("-date")[:14],
         "intakes": DailyIntake.objects.filter(user=request.user).order_by("-date")[:14],
         "chart": chart,
+        "rate": weekly_rate(trend),
     })
