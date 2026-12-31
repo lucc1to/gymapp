@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .heatmap { display: flex; gap: 3px; overflow-x: auto; padding-bottom: .5rem; }
+  .heatmap .col { display: flex; flex-direction: column; gap: 3px; }
+  .heatmap .cell, .legend .cell { width: 12px; height: 12px; border-radius: 2px; }
+  .rest { background: var(--pico-muted-border-color); }
+  .future { background: transparent; }
+  .missed { background: transparent; outline: 1px solid #e5484d; outline-offset: -1px; }
+  .done.l1 { background: #0e4429; }
+  .done.l2 { background: #006d32; }
+  .done.l3 { background: #26a641; }
+  .done.l4 { background: #39d353; }
+  .legend { display: flex; gap: 1rem; align-items: center; font-size: .85rem; flex-wrap: wrap; }
+  .legend .cell { display: inline-block; vertical-align: middle; margin-right: .25rem; }
+</style>
+
+<h1>Kalendarz</h1>
+
+<div class="grid">
+  <article><h2>🔥 {{ streak }}</h2>tyg. z rzędu z celem</article>
+  <article><h2>{{ this_week }}/{{ target }}</h2>w tym tygodniu</article>
+  <article><h2>🏆 {{ longest }}</h2>najdłuższa seria (tyg.)</article>
+  <article><h2>{{ total }}</h2>dni treningowych</article>
+</div>
+
+<article>
+  <div class="heatmap">
+    {% for column in columns %}
+      <div class="col">
+        {% for c in column %}
+          <div class="cell {{ c.state }} l{{ c.level }}" title="{{ c.date|date:'D d.m.Y' }}"></div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="legend">
+    <span><span class="cell done l1"></span><span class="cell done l4"></span>trening (jaśniej = większy tonaż)</span>
+    <span><span class="cell missed"></span>zaplanowany, opuszczony</span>
+    <span><span class="cell rest"></span>wolne</span>
+  </div>
+</article>
+
+<p><a href="{% url 'profile' %}">Ustaw cel i dni treningowe w profilu →</a></p>
+{% endblock %}
