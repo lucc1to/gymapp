@@ -11,7 +11,9 @@ from .stats import exercise_progress, personal_records, sets_per_muscle, weekly_
 from . import consistency as cons
 from django.contrib import messages
 from achievements.services import sync
-
+from django.http import Http404
+from achievements.rules import ACHIEVEMENTS
+from . import wrapped as wr
 
 @login_required
 def workout_list(request):
@@ -235,4 +237,33 @@ def calendar(request):
         "target": target,
         "this_week": this_week,
         "total": len(days),
+    })
+
+@login_required
+def wrapped(request, year=None, month=None):
+    sessions = wr.load_sessions(request.user)
+    today = timezone.localdate()
+    if year is None:
+        year = sessions[-1].started.year if sessions else today.year
+    if not 2000 <= year <= 2100 or (month is not None and not 1 <= month <= 12):
+        raise Http404
+
+    start, end = wr.period_bounds(year, month)
+    measurements = request.user.measurements
+    measurement = (
+        measurements.filter(date__lte=end).order_by("-date").first()
+        or measurements.order_by("date").first()
+    )
+    weight = float(measurement.weight_kg) if measurement else None
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    _, unlocked, _ = sync(request.user)
+
+    return render(request, "training/wrapped.html", {
+        "summary": wr.summarize(sessions, year, month, profile.weekly_target, weight, today),
+        "title": f"{wr.MONTHS[month - 1].lower()} {year}" if month else f"rok {year}",
+        "year": year,
+        "month": month,
+        "months": list(enumerate(wr.MONTHS, start=1)),
+        "weight": weight,
+        "badges": [a for a in ACHIEVEMENTS if a.code in unlocked and start <= unlocked[a.code].date() <= end],
     })
