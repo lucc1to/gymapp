@@ -15,7 +15,7 @@ def load_sessions(user):
         yield timezone.localtime(group[0].session.started_at), [
             SetData(
                 s.exercise.name,
-                s.exercise.primary_muscle.name if s.exercise.primary_muscle else "",
+                s.exercise.primary_muscle.region if s.exercise.primary_muscle else "",
                 float(s.weight_kg),
                 s.reps,
             )
