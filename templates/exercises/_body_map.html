@@ -11,12 +11,16 @@
 
 <p class="map-legend">🔴 główny · 🟠 pomocnicze</p>
 
+<div id="muscle-data" hidden
+     data-primary="{{ exercise.primary_muscle.slug }}"
+     data-secondary="{% for m in exercise.secondary_muscles.all %}{{ m.slug }} {% endfor %}"></div>
+
 <script>
   (function () {
-    const primary = "{{ exercise.primary_muscle.slug }}";
-    const secondary = [{% for m in exercise.secondary_muscles.all %}"{{ m.slug }}",{% endfor %}];
+    const source = document.getElementById("muscle-data").dataset;
+    const secondary = source.secondary.split(" ");
     document.querySelectorAll(".body-map [data-muscle]").forEach(function (el) {
-      if (el.dataset.muscle === primary) {
+      if (el.dataset.muscle === source.primary) {
         el.classList.add("primary");
       } else if (secondary.includes(el.dataset.muscle)) {
         el.classList.add("secondary");
