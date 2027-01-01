@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .hero { background: linear-gradient(135deg, #7c3aed, #db2777, #f59e0b); color: #fff; text-align: center; }
+  .hero h1, .hero p { color: #fff; margin: 0; }
+  .hero .big { font-size: 4rem; font-weight: 800; line-height: 1.1; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  .tiles article { margin: 0; text-align: center; }
+  .tiles strong { display: block; font-size: 2rem; }
+  .up { color: #26a641; }
+  .down { color: #e5484d; }
+  .months { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+  .body-map { max-width: 360px; margin: 1rem auto; display: block; }
+  .body-map .base { fill: none; stroke: var(--pico-muted-color); stroke-width: 1.5; }
+  .body-map [data-muscle] { fill: var(--pico-muted-border-color); }
+  .body-map .h1 { fill: #fcd34d; }
+  .body-map .h2 { fill: #fb923c; }
+  .body-map .h3 { fill: #ef4444; }
+  .body-map .h4 { fill: #b91c1c; }
+</style>
+
+<p class="months">
+  <a href="{% url 'wrapped_year' year|add:'-1' %}">← {{ year|add:'-1' }}</a>
+  <a href="{% url 'wrapped_year' year %}">{% if not month %}<strong>cały {{ year }}</strong>{% else %}cały {{ year }}{% endif %}</a>
+  {% for number, name in months %}
+    <a href="{% url 'wrapped_month' year number %}">{% if number == month %}<strong>{{ name|slice:":3" }}</strong>{% else %}{{ name|slice:":3" }}{% endif %}</a>
+  {% endfor %}
+  <a href="{% url 'wrapped_year' year|add:'1' %}">{{ year|add:'1' }} →</a>
+</p>
+
+<article class="hero">
+  <h1>Twój {{ title }}</h1>
+  <div class="big">{{ summary.workouts }}</div>
+  <p>treningów{% if summary.weekday %} · najczęściej {{ summary.weekday }}, ok. {{ summary.hour }}:00{% endif %}</p>
+</article>
+
+{% if not summary.workouts %}
+  <p>W tym okresie nie ma żadnego treningu.</p>
+{% else %}
+  <div class="tiles">
+    {% for t in summary.tiles %}
+      <article>
+        <strong>{{ t.value|floatformat:"-1" }}</strong>{{ t.label }}
+        {% if t.delta is not None %}
+          <br><small class="{% if t.delta >= 0 %}up{% else %}down{% endif %}">{% if t.delta > 0 %}+{% endif %}{{ t.delta }}% vs poprzedni</small>
+        {% endif %}
+      </article>
+    {% endfor %}
+    <article><strong>{{ summary.pr_count }}</strong>pobitych rekordów</article>
+    <article><strong>{{ summary.streak }}</strong>tyg. z rzędu z celem</article>
+  </div>
+
+  <article>
+    <h3>🔥 Spalone kalorie (szacunek)</h3>
+    {% if summary.kcal %}
+      <p><strong>{{ summary.kcal.0|floatformat:0 }} – {{ summary.kcal.1|floatformat:0 }} kcal</strong></p>
+      <small>MET 3,5–6 × waga {{ weight|floatformat:1 }} kg × czas treningu. Traktuj jako rząd wielkości.</small>
+    {% else %}
+      <p>Dodaj wagę w zakładce <a href="{% url 'body_dashboard' %}">Ciało</a>.</p>
+    {% endif %}
+  </article>
+
+  <article>
+    <h3>📊 Tonaż {% if month %}po dniach{% else %}po miesiącach{% endif %} (t)</h3>
+    <canvas id="volume-chart" height="110"></canvas>
+  </article>
+
+  <div class="grid">
+    <article>
+      <h3>🏋️ Top ćwiczenia</h3>
+      <ol>
+        {% for name, sets in summary.top_exercises %}
+          <li>{{ name }} <small>({{ sets }} serii)</small></li>
+        {% endfor %}
+      </ol>
+    </article>
+    <article>
+      <h3>📈 Największy progres (szac. 1RM)</h3>
+      <ul>
+        {% for r in summary.records %}
+          <li>{{ r.exercise }}: {{ r.old|floatformat:1 }} → <strong>{{ r.new|floatformat:1 }} kg</strong></li>
+        {% empty %}
+          <li>Brak nowych rekordów.</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </div>
+
+  <article>
+    <h3>💪 Partie mięśniowe</h3>
+    {% include "exercises/_body_svg.html" %}
+    <p class="months">
+      {% for name, sets in summary.muscles %}<span>{{ name }}: <strong>{{ sets|floatformat:"-1" }}</strong></span>{% endfor %}
+    </p>
+  </article>
+
+  {% if badges %}
+    <article>
+      <h3>🏆 Zdobyte odznaki</h3>
+      <p class="months">
+        {% for a in badges %}<span>{{ a.icon }} {{ a.title }}</span>{% endfor %}
+      </p>
+    </article>
+  {% endif %}
+
+  {{ summary.chart|json_script:"chart-data" }}
+  {{ summary.muscle_levels|json_script:"muscle-levels" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (function () {
+      const levels = JSON.parse(document.getElementById("muscle-levels").textContent);
+      document.querySelectorAll(".body-map [data-muscle]").forEach(function (el) {
+        const level = levels[el.dataset.muscle];
+        if (level) el.classList.add("h" + level);
+      });
+
+      const data = JSON.parse(document.getElementById("chart-data").textContent);
+      new Chart(document.getElementById("volume-chart"), {
+        type: "bar",
+        data: {
+          labels: data.map(d => d.label),
+          datasets: [{ label: "tony", data: data.map(d => d.value) }],
+        },
+        options: { plugins: { legend: { display: false } } },
+      });
+    })();
+  </script>
+{% endif %}
+{% endblock %}
