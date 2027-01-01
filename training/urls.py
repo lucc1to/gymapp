@@ -24,4 +24,7 @@ urlpatterns = [
     path("stats/", views.stats, name="stats"),
     path("stats/exercise/<int:pk>/", views.exercise_stats, name="exercise_stats"),
     path("calendar/", views.calendar, name="calendar"),
+    path("wrapped/", views.wrapped, name="wrapped"),
+    path("wrapped/<int:year>/", views.wrapped, name="wrapped_year"),
+    path("wrapped/<int:year>/<int:month>/", views.wrapped, name="wrapped_month"),
 ]
