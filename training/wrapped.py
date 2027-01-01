@@ -68,7 +68,7 @@ def muscle_shares(exercise):
     return tuple(shares)
 
 
-def load_session(user):
+def load_sessions(user):
     sets = (
         done_sets(user)
         .select_related("session", "exercise__primary_muscle")
@@ -119,7 +119,7 @@ def previous_bounds(year, month, today):
     return prev_start, prev_end
 
 
-def beetwen(sessions, start, end):
+def between(sessions, start, end):
     return [s for s in sessions if start <= s.started.date() <= end]
 
 
@@ -135,11 +135,11 @@ def totals(sessions):
     }
 
 
-def records(session, start, end):
+def records(sessions, start, end):
     best = {}
     improved = {}
     count = 0
-    for sessinon in sessions:
+    for session in sessions:
         day = session.started.date()
         if day > end:
             break
